@@ -1,0 +1,227 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() &&
+             'email' in request.auth.token &&
+             'email_verified' in request.auth.token &&
+             request.auth.token.email == 'idrissisti3ada@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+             (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidAdminRecord(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.grantedByKey is bool &&
+             (!('keyProof' in data) || (data.keyProof is string && data.keyProof.size() <= 64)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDeviceRecord(data) {
+      return data.deviceId is string &&
+             isValidId(data.deviceId) &&
+             data.deviceName is string && data.deviceName.size() >= 1 && data.deviceName.size() <= 100 &&
+             data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             (!('ownerEmail' in data) || (data.ownerEmail is string && data.ownerEmail.size() <= 128)) &&
+             data.blocked is bool &&
+             data.activeKeyId is string && data.activeKeyId.size() <= 64 &&
+             (!('appVersion' in data) || (data.appVersion is string && data.appVersion.size() <= 32)) &&
+             (!('androidVersion' in data) || (data.androidVersion is string && data.androidVersion.size() <= 48)) &&
+             data.lastSeenAt is timestamp && data.lastSeenAt <= request.time &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBlockedDevice(data) {
+      return data.blocked is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAccessKey(data) {
+      return data.keyCode is string && data.keyCode.size() >= 8 && data.keyCode.size() <= 64 &&
+             data.label is string && data.label.size() <= 80 &&
+             data.durationSeconds is int && data.durationSeconds >= 0 &&
+             data.unlimited is bool &&
+             data.revoked is bool &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             data.usedByUid is string && data.usedByUid.size() <= 128 &&
+             data.usedByDeviceId is string && data.usedByDeviceId.size() <= 64 &&
+             data.expiresAtMillis is int && data.expiresAtMillis >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'grantedByKey', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'grantedByKey', 'keyProof', 'createdAt', 'updatedAt']) &&
+                       isValidAdminRecord(incoming(), userId) &&
+                       (
+                         isBootstrappedAdmin() ||
+                         (request.auth.uid == userId &&
+                          incoming().grantedByKey == true &&
+                          'keyProof' in incoming() &&
+                          incoming().keyProof == 'Idriss.2008')
+                       );
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isAdmin() &&
+                       isValidAdminRecord(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['grantedByKey', 'keyProof', 'updatedAt']);
+
+      allow delete: if isBootstrappedAdmin();
+    }
+
+    match /devices/{recordId} {
+      allow get: if isSignedIn() && isValidId(recordId) &&
+                    (resource == null || existing().ownerUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (isAdmin() || existing().ownerUid == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(recordId) &&
+                       incoming().keys().hasAll([
+                         'deviceId', 'deviceName', 'ownerUid', 'blocked',
+                         'activeKeyId', 'lastSeenAt', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'deviceId', 'deviceName', 'ownerUid', 'ownerEmail',
+                         'blocked', 'activeKeyId', 'appVersion', 'androidVersion',
+                         'lastSeenAt', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidDeviceRecord(incoming()) &&
+                       !exists(/databases/$(database)/documents/blocked_devices/$(incoming().deviceId)) &&
+                       (
+                         isAdmin() ||
+                         (incoming().ownerUid == request.auth.uid && incoming().blocked == false)
+                       );
+
+      allow update: if isSignedIn() &&
+                       isValidId(recordId) &&
+                       isValidDeviceRecord(incoming()) &&
+                       incoming().deviceId == existing().deviceId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+                           'deviceName', 'ownerUid', 'ownerEmail', 'blocked', 'activeKeyId',
+                           'appVersion', 'androidVersion', 'lastSeenAt', 'updatedAt'
+                         ])) ||
+                         (
+                           existing().ownerUid == request.auth.uid &&
+                           incoming().ownerUid == existing().ownerUid &&
+                           existing().blocked == false &&
+                           incoming().blocked == existing().blocked &&
+                           !exists(/databases/$(database)/documents/blocked_devices/$(existing().deviceId)) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'deviceName', 'ownerEmail', 'activeKeyId',
+                             'appVersion', 'androidVersion', 'lastSeenAt', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(recordId) && isAdmin();
+    }
+
+    match /blocked_devices/{deviceId} {
+      // Zero-PII block marker checked by known deviceId on launch/reinstall.
+      allow get: if isSignedIn() && isValidId(deviceId);
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+                       isValidId(deviceId) &&
+                       incoming().keys().hasAll(['blocked', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['blocked', 'createdAt', 'updatedAt']) &&
+                       isValidBlockedDevice(incoming()) &&
+                       incoming().blocked == true;
+
+      allow update: if isAdmin() &&
+                       isValidId(deviceId) &&
+                       isValidBlockedDevice(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['blocked', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(deviceId);
+    }
+
+    match /access_keys/{keyId} {
+      allow get: if isSignedIn() && isValidId(keyId);
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+                       isValidId(keyId) &&
+                       incoming().keys().hasAll([
+                         'keyCode', 'label', 'durationSeconds', 'unlimited', 'revoked',
+                         'createdByUid', 'usedByUid', 'usedByDeviceId', 'expiresAtMillis',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'keyCode', 'label', 'durationSeconds', 'unlimited', 'revoked',
+                         'createdByUid', 'usedByUid', 'usedByDeviceId', 'expiresAtMillis',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidAccessKey(incoming()) &&
+                       incoming().createdByUid == request.auth.uid;
+
+      allow update: if isSignedIn() &&
+                       isValidId(keyId) &&
+                       isValidAccessKey(incoming()) &&
+                       incoming().keyCode == existing().keyCode &&
+                       incoming().durationSeconds == existing().durationSeconds &&
+                       incoming().unlimited == existing().unlimited &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+                           'label', 'revoked', 'usedByUid', 'usedByDeviceId', 'expiresAtMillis', 'updatedAt'
+                         ])) ||
+                         (
+                           existing().revoked == false &&
+                           existing().usedByUid == '' &&
+                           incoming().revoked == false &&
+                           incoming().usedByUid == request.auth.uid &&
+                           incoming().usedByDeviceId.size() >= 1 &&
+                           !exists(/databases/$(database)/documents/blocked_devices/$(incoming().usedByDeviceId)) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'usedByUid', 'usedByDeviceId', 'expiresAtMillis', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isAdmin() && isValidId(keyId);
+    }
+  }
+}

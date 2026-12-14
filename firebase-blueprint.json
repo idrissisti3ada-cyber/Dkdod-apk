@@ -1,0 +1,204 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized admin user record bootstrapped via verified email or admin key.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin user."
+        },
+        "grantedByKey": {
+          "type": "boolean",
+          "description": "True if elevated via the admin key."
+        },
+        "keyProof": {
+          "type": "string",
+          "description": "Optional admin key verification proof submitted only on creation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was recorded."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was last updated."
+        }
+      },
+      "required": ["userId", "grantedByKey", "createdAt", "updatedAt"]
+    },
+    "DeviceRecord": {
+      "title": "DeviceRecord",
+      "description": "Registered user device tracked for active key status and admin device management.",
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "description": "Stable app-scoped device identifier (ANDROID_ID)."
+        },
+        "deviceName": {
+          "type": "string",
+          "description": "Manufacturer and model display name."
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID currently operating this device."
+        },
+        "ownerEmail": {
+          "type": "string",
+          "description": "Optional signed-in Google email of the device owner."
+        },
+        "blocked": {
+          "type": "boolean",
+          "description": "Whether the device has been blocked by the admin."
+        },
+        "activeKeyId": {
+          "type": "string",
+          "description": "Key ID currently active on this device, or empty if none or revoked."
+        },
+        "appVersion": {
+          "type": "string",
+          "description": "Optional installed app version name (e.g. 2.0)."
+        },
+        "androidVersion": {
+          "type": "string",
+          "description": "Optional Android OS release/SDK string."
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest heartbeat."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the device first registered."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest modification."
+        }
+      },
+      "required": [
+        "deviceId",
+        "deviceName",
+        "ownerUid",
+        "blocked",
+        "activeKeyId",
+        "lastSeenAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BlockedDevice": {
+      "title": "BlockedDevice",
+      "description": "Cross-reinstall device block marker enforced before any account change.",
+      "type": "object",
+      "properties": {
+        "blocked": {
+          "type": "boolean",
+          "description": "Must be true while blocked."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when blocked."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when block marker was updated."
+        }
+      },
+      "required": ["blocked", "createdAt", "updatedAt"]
+    },
+    "AccessKeyRecord": {
+      "title": "AccessKeyRecord",
+      "description": "Single-use timed or unlimited access key managed by Admin.",
+      "type": "object",
+      "properties": {
+        "keyCode": {
+          "type": "string",
+          "description": "Formatted access key string (MCH-...)."
+        },
+        "label": {
+          "type": "string",
+          "description": "Optional note or recipient label."
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Key duration in seconds (0 for unlimited)."
+        },
+        "unlimited": {
+          "type": "boolean",
+          "description": "True if durationSeconds == 0."
+        },
+        "revoked": {
+          "type": "boolean",
+          "description": "True if remotely destroyed by Admin."
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "Admin UID that generated this key."
+        },
+        "usedByUid": {
+          "type": "string",
+          "description": "UID of the user that claimed this single-use key, or empty string."
+        },
+        "usedByDeviceId": {
+          "type": "string",
+          "description": "Device ID that claimed this single-use key, or empty string."
+        },
+        "expiresAtMillis": {
+          "type": "integer",
+          "description": "Epoch millis when access expires (0 if unclaimed or unlimited)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "keyCode",
+        "label",
+        "durationSeconds",
+        "unlimited",
+        "revoked",
+        "createdByUid",
+        "usedByUid",
+        "usedByDeviceId",
+        "expiresAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Stores verified admin accounts."
+    },
+    "/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/DeviceRecord" },
+      "description": "Tracks user devices for remote key destruction and device blocking."
+    },
+    "/blocked_devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/BlockedDevice" },
+      "description": "Cross-reinstall device block lookup marker containing no PII."
+    },
+    "/access_keys/{keyId}": {
+      "schema": { "$ref": "#/entities/AccessKeyRecord" },
+      "description": "Stores generated single-use access keys, claim status, and revocation flag."
+    }
+  }
+}

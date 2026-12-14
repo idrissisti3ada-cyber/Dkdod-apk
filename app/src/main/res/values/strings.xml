@@ -1,0 +1,102 @@
+<resources>
+    <string name="app_name">MyCode Hub</string>
+    <string name="notification_listener_label">MyCode Hub Notification Monitor</string>
+    <string name="notification_listener_desc">Reads incoming WhatsApp and Instagram notifications on-device to capture MyCodeG7f (15-16 digit), garenaCode (12-char A-Z/0-9), or Both modes automatically.</string>
+    <string name="accessibility_service_label">MyCode Hub Screen Monitor</string>
+    <string name="accessibility_service_desc">Watches screens on-device for codes, powers instant &amp; continuous Screen OCR within selected areas, and dispatches TeamCode tap coordinates.</string>
+
+    <!-- Navigation -->
+    <string name="nav_codes">Cases</string>
+    <string name="nav_mycode_g7f">MyCodeG7f</string>
+    <string name="nav_garena_code">garenaCode</string>
+    <string name="nav_teamcode">teamcode</string>
+    <string name="nav_browsers">Browsers</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_admin">Admin</string>
+
+    <!-- Access Key Gate & Admin -->
+    <string name="key_gate_title">Enter Access Key</string>
+    <string name="key_gate_subtitle">Enter a single-use user key or admin key to unlock MyCode Hub.</string>
+    <string name="key_gate_expired_notice">Your access key duration has ended. Enter a new key to continue.</string>
+    <string name="key_gate_revoked_notice">Your access key was destroyed by the admin. Enter a new key to continue.</string>
+    <string name="key_gate_blocked_notice">This device has been blocked by the admin.</string>
+    <string name="key_gate_unlock_button">Unlock App</string>
+    <string name="admin_page_title">Admin Control Center</string>
+    <string name="admin_page_subtitle">Generate single-use keys, remotely destroy active keys, and manage downloaded devices.</string>
+
+    <!-- Case Taglines & Status -->
+    <string name="mycode_g7f_tagline">15–16 digit numeric capture • shop2game.com</string>
+    <string name="garena_code_tagline">12-char A–Z &amp; 0–9 capture • reward.ff.garena.com</string>
+    <string name="both_mode_tagline">Dual watcher • Routes 15–16 digits to s2g &amp; 12-char to reward.ff</string>
+    <string name="teamcode_tagline">Independent 7-digit watcher &amp; auto coordinate clicker</string>
+    <string name="status_active">Waiting for New Codes</string>
+    <string name="status_paused">Bubble Paused</string>
+    <string name="status_idle">Select an app to start</string>
+    <string name="status_setup_needed">Permissions required</string>
+
+    <string name="section_apps_title">Target Apps</string>
+    <string name="section_apps_subtitle">Tap a card to activate its floating bubble monitor</string>
+
+    <string name="app_whatsapp_title">WhatsApp</string>
+    <string name="app_whatsapp_packages">Personal &amp; Business • Chats, Groups &amp; Channels</string>
+    <string name="app_instagram_title">Instagram</string>
+    <string name="app_instagram_packages">Direct Messages, Groups &amp; Broadcast Channels</string>
+    <string name="badge_active">Active</string>
+    <string name="badge_off">Off</string>
+
+    <!-- Guided Setup -->
+    <string name="setup_banner_title">Finish Setup to Monitor</string>
+    <string name="setup_banner_subtitle">Grant permissions so MyCode Hub can read notifications, scan screens, tap coordinates, and show floating bubbles.</string>
+    <string name="setup_guide_button">Open Setup Guide</string>
+    <string name="setup_dialog_title">First-Launch Setup</string>
+    <string name="setup_dialog_subtitle">All code detection and OCR stay 100% on your device. Sensitive license state is encrypted.</string>
+    <string name="setup_step_notif_access">1. Notification Access</string>
+    <string name="setup_step_notif_access_desc">Lets MyCode Hub read incoming WhatsApp &amp; Instagram notifications immediately.</string>
+    <string name="setup_step_accessibility">2. Screen Reading, OCR &amp; Gestures (Accessibility)</string>
+    <string name="setup_step_accessibility_desc">Reads new codes on screen, powers Screen OCR watchers, and dispatches TeamCode taps.</string>
+    <string name="setup_step_overlay">3. Display Over Other Apps</string>
+    <string name="setup_step_overlay_desc">Shows floating bubbles, area selection boxes, and isolated multi-profile floating browsers.</string>
+    <string name="setup_step_battery">4. Ignore Battery Optimization</string>
+    <string name="setup_step_battery_desc">Keeps background monitoring fast and reliable without system throttling.</string>
+    <string name="setup_step_post_notif">5. Persistent Notification (Android 13+)</string>
+    <string name="setup_step_post_notif_desc">Required by Android to keep the foreground monitoring service alive.</string>
+    <string name="action_grant">Grant</string>
+    <string name="action_granted">Granted</string>
+    <string name="action_done">Done</string>
+
+    <!-- Bubble & Service -->
+    <string name="channel_monitor_name">Code Monitoring Service</string>
+    <string name="channel_monitor_desc">Keeps MyCode Hub active in the background for MyCodeG7f, garenaCode, Both, and TeamCode.</string>
+    <string name="notif_title_active">MyCode Hub • Monitoring Active</string>
+    <string name="notif_title_paused">MyCode Hub • Monitoring Paused</string>
+    <string name="notif_action_pause">Pause</string>
+    <string name="notif_action_resume">Resume</string>
+    <string name="notif_action_switch_case">Switch Case</string>
+
+    <!-- Settings -->
+    <string name="settings_feedback_header">Copy Feedback</string>
+    <string name="setting_vibrate_title">Vibrate on copy</string>
+    <string name="setting_vibrate_desc">Short haptic pulse when a new code is copied</string>
+    <string name="setting_sound_title">Sound on copy</string>
+    <string name="setting_sound_desc">Play a subtle notification chime on capture</string>
+    <string name="settings_system_header">Background &amp; Startup</string>
+    <string name="setting_boot_title">Auto-start after reboot</string>
+    <string name="setting_boot_desc">Resume monitoring automatically when device restarts</string>
+    <string name="settings_permissions_header">System Permissions</string>
+    <string name="privacy_badge_title">Encrypted Vault &amp; Zero Code History</string>
+    <string name="privacy_badge_desc">Codes are cleaned and copied directly without saving any history. Keys and license records are merged inside a dual AES-256-GCM + HMAC-SHA256 vault.</string>
+
+    <!-- Floating Browsers -->
+    <string name="browsers_title">Multi-Profile Browsers</string>
+    <string name="browsers_subtitle">Create isolated WebView profiles for separate Shop2Game or Reward.FF accounts and float them simultaneously.</string>
+    <string name="open_floating_browser">New Floating Browser</string>
+    <string name="channel_browser_name">Floating Browser Windows</string>
+    <string name="channel_browser_desc">Keeps resizable floating browser windows and minimized edge bubbles active.</string>
+    <string name="setting_autoredeem_title">Auto-paste &amp; confirm on redeem pages</string>
+    <string name="setting_autoredeem_desc">Distributes codes in custom priority order (1 per page or Fill All No Repeat) across open profile windows.</string>
+
+    <!-- Bilingual Tutorial & Guide -->
+    <string name="guide_button_label">Guide • دليل</string>
+    <string name="tutorial_settings_title">App Tutorial &amp; Guide (EN / العربية)</string>
+    <string name="tutorial_settings_desc">Full explanation of every mode, button, gesture, and setting in English &amp; Arabic.</string>
+</resources>
